@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Dashboard UI</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero panel">
+        <div class="hero-copy">
+          <p class="eyebrow">Finance cockpit</p>
+          <h1>Track cash flow with a dashboard that stays readable at a glance.</h1>
+          <p class="hero-text">
+            A compact frontend-only finance workspace with role-based actions,
+            responsive data views, custom charts, and local persistence.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <label class="field compact-field">
+            <span>Role</span>
+            <select id="roleSelect" aria-label="Select role">
+              <option value="viewer">Viewer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+
+          <button id="themeToggle" class="ghost-button" type="button">
+            Toggle theme
+          </button>
+
+          <button id="resetDataButton" class="ghost-button" type="button">
+            Reset demo data
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="summary-section">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Overview</p>
+              <h2>Financial summary</h2>
+            </div>
+            <p id="scopeLabel" class="scope-label"></p>
+          </div>
+
+          <div id="summaryCards" class="summary-grid"></div>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-kicker">Trend</p>
+                <h3>Balance movement</h3>
+              </div>
+              <p class="panel-caption">Monthly net position</p>
+            </div>
+            <div id="trendChart" class="chart-body"></div>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-kicker">Breakdown</p>
+                <h3>Spending categories</h3>
+              </div>
+              <p class="panel-caption">Expense mix by category</p>
+            </div>
+            <div id="breakdownChart" class="chart-body"></div>
+          </article>
+
+          <article class="panel insights-panel">
+            <div class="panel-header">
+              <div>
+                <p class="section-kicker">Insights</p>
+                <h3>What stands out</h3>
+              </div>
+              <p class="panel-caption">Simple observations from the data</p>
+            </div>
+            <div id="insightsList" class="insight-list"></div>
+          </article>
+        </section>
+
+        <section class="panel transactions-panel">
+          <div class="panel-header transactions-header">
+            <div>
+              <p class="section-kicker">Transactions</p>
+              <h3>Explore activity</h3>
+            </div>
+
+            <div class="toolbar-actions">
+              <button id="exportButton" class="ghost-button" type="button">
+                Export CSV
+              </button>
+              <button id="addTransactionButton" class="primary-button" type="button">
+                Add transaction
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <label class="field search-field">
+              <span>Search</span>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Search description, category, or amount"
+              />
+            </label>
+
+            <label class="field">
+              <span>Type</span>
+              <select id="typeFilter">
+                <option value="all">All</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Category</span>
+              <select id="categoryFilter">
+                <option value="all">All categories</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Month</span>
+              <select id="monthFilter">
+                <option value="all">All months</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Sort</span>
+              <select id="sortSelect">
+                <option value="date-desc">Newest first</option>
+                <option value="date-asc">Oldest first</option>
+                <option value="amount-desc">Highest amount</option>
+                <option value="amount-asc">Lowest amount</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="transactions-meta">
+            <p id="roleHint" class="role-hint"></p>
+            <button id="clearFiltersButton" class="text-button" type="button">
+              Clear filters
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transactionsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="transactionModal" class="transaction-modal">
+      <form id="transactionForm" class="modal-card">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Admin action</p>
+            <h3 id="modalTitle">Add transaction</h3>
+          </div>
+          <button id="closeModalButton" class="icon-button" type="button" aria-label="Close">
+            x
+          </button>
+        </div>
+
+        <input id="transactionId" type="hidden" />
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Description</span>
+            <input id="descriptionInput" type="text" maxlength="60" required />
+          </label>
+
+          <label class="field">
+            <span>Amount</span>
+            <input
+              id="amountInput"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="2500"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span>Date</span>
+            <input id="dateInput" type="date" required />
+          </label>
+
+          <label class="field">
+            <span>Type</span>
+            <select id="modalTypeSelect" required>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </label>
+
+          <label class="field full-width">
+            <span>Category</span>
+            <select id="modalCategorySelect" required></select>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="ghost-button" id="cancelButton" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save transaction</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
